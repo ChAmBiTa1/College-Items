@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Dossier — College Research &amp; Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --ink:#15201c;
+    --paper:#eee7d8;
+    --paper-dim:#e3dac6;
+    --brass:#9c7a3c;
+    --brass-bright:#c79b3f;
+    --line:#cfc4a4;
+    --stamp:#7a3b32;
+    --mono:'IBM Plex Mono','Courier New',monospace;
+    --serif:'Source Serif 4','Georgia',serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--serif);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px;}
+
+  /* HEADER */
+  header.top{
+    padding:48px 24px 28px;
+    border-bottom:2px solid var(--brass);
+    margin-bottom:0;
+  }
+  header.top .inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;}
+  .masthead{font-family:var(--mono);letter-spacing:.25em;text-transform:uppercase;font-size:12px;color:var(--brass-bright);margin:0 0 6px;}
+  h1.title{font-size:clamp(34px,5vw,54px);margin:0;font-weight:700;letter-spacing:-0.5px;}
+  h1.title em{font-style:italic;color:var(--brass-bright);}
+  .subtitle{font-family:var(--mono);font-size:13px;color:#b9b09a;margin-top:8px;}
+  .datestamp{
+    font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--brass-bright);
+    padding:6px 12px;border-radius:2px;white-space:nowrap;
+  }
+
+  /* TABS */
+  nav.tabs{display:flex;gap:0;margin:32px 0 28px;border-bottom:1px solid var(--line);}
+  nav.tabs button{
+    background:none;border:none;color:#b9b09a;font-family:var(--mono);font-size:13px;
+    letter-spacing:.1em;text-transform:uppercase;padding:14px 22px;cursor:pointer;
+    border-bottom:3px solid transparent;transition:.15s;
+  }
+  nav.tabs button:hover{color:var(--paper);}
+  nav.tabs button.active{color:var(--brass-bright);border-bottom-color:var(--brass-bright);}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* TOOLBAR */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
+  input[type="text"],select,textarea{
+    background:var(--paper-dim);border:1px solid var(--line);color:var(--ink);
+    font-family:var(--mono);font-size:13px;padding:9px 12px;border-radius:2px;
+  }
+  input[type="text"]:focus,select:focus,textarea:focus{outline:2px solid var(--brass-bright);}
+  .btn{
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--brass-bright);color:var(--ink);border:none;padding:10px 16px;
+    border-radius:2px;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:#e0b552;}
+  .btn.ghost{background:transparent;color:var(--brass-bright);border:1px solid var(--brass);}
+  .btn.ghost:hover{background:rgba(199,155,63,.12);}
+  .btn.danger{background:var(--stamp);color:var(--paper);}
+  .btn.danger:hover{background:#90493e;}
+  .btn.small{padding:6px 10px;font-size:11px;}
+
+  /* CARDS - colleges */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;}
+  .card{
+    background:var(--paper);color:var(--ink);border-radius:3px;padding:20px;
+    position:relative;border-top:4px solid var(--brass);
+  }
+  .card .region-tag{
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--stamp);border:1px solid var(--stamp);padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:10px;
+  }
+  .card h3{margin:0 0 2px;font-size:20px;}
+  .card .loc{font-family:var(--mono);font-size:12px;color:#6b6552;margin-bottom:12px;}
+  .card dl{margin:0;font-size:13px;}
+  .card dl dt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin-top:10px;}
+  .card dl dd{margin:2px 0 0;line-height:1.4;}
+  .card .actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;}
+  .card .actions button{
+    background:none;border:none;cursor:pointer;font-size:14px;color:#8b8462;padding:2px 5px;
+  }
+  .card .actions button:hover{color:var(--stamp);}
+  .empty-state{
+    font-family:var(--mono);font-size:13px;color:#8b8462;border:1px dashed var(--line);
+    padding:40px;text-align:center;border-radius:3px;background:rgba(238,231,216,.04);
+  }
+
+  /* FORM MODAL */
+  .modal-bg{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{
+    background:var(--paper);color:var(--ink);max-width:560px;width:100%;border-radius:4px;
+    padding:28px;max-height:88vh;overflow-y:auto;border-top:5px solid var(--brass-bright);
+  }
+  .modal h2{margin-top:0;font-size:22px;}
+  .field{margin-bottom:14px;display:flex;flex-direction:column;gap:5px;}
+  .field label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6552;}
+  .field input,.field select,.field textarea{width:100%;}
+  .field textarea{min-height:64px;resize:vertical;font-family:var(--serif);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+  /* PORTFOLIO */
+  .port-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+  .port-card{
+    background:var(--paper);color:var(--ink);border-radius:3px;padding:20px;position:relative;
+    border-left:4px solid var(--stamp);
+  }
+  .port-card h3{margin:0 0 4px;font-size:18px;}
+  .port-card .meta{font-family:var(--mono);font-size:11px;color:#6b6552;margin-bottom:10px;}
+  .port-card p{font-size:13.5px;line-height:1.5;margin:0 0 10px;}
+  .port-card a{color:var(--stamp);font-family:var(--mono);font-size:12px;text-decoration:none;border-bottom:1px solid var(--stamp);}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .tag{font-family:var(--mono);font-size:10px;background:var(--paper-dim);padding:3px 8px;border-radius:10px;color:var(--ink);}
+
+  footer.note{font-family:var(--mono);font-size:11px;color:#7d7560;margin-top:48px;line-height:1.6;border-top:1px solid var(--line);padding-top:18px;}
+  .status-msg{font-family:var(--mono);font-size:12px;color:var(--brass-bright);min-height:18px;margin-top:6px;}
+
+  @media(max-width:640px){
+    header.top .inner{flex-direction:column;align-items:flex-start;}
+    nav.tabs{overflow-x:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div>
+      <p class="masthead">Application Year 2028 · Personal Working File</p>
+      <h1 class="title">The <em>Dossier</em></h1>
+      <p class="subtitle">College research, kept current — and the portfolio to go with it.</p>
+    </div>
+    <div class="datestamp" id="datestamp">—</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="active" data-panel="colleges">Colleges</button>
+    <button data-panel="portfolio">Portfolio</button>
+  </nav>
+
+  <!-- COLLEGES PANEL -->
+  <section class="panel active" id="panel-colleges">
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search school or city…" style="min-width:220px;">
+      <select id="filterRegion"><option value="">All regions</option></select>
+      <button class="btn" id="addCollegeBtn">+ Add School</button>
+      <button class="btn ghost" id="exportBtn">Export JSON</button>
+      <button class="btn ghost" id="resetBtn">Reset to starter list</button>
+    </div>
+    <div class="status-msg" id="collegeStatus"></div>
+    <div class="grid" id="collegeGrid"></div>
+  </section>
+
+  <!-- PORTFOLIO PANEL -->
+  <section class="panel" id="panel-portfolio">
+    <div class="toolbar">
+      <button class="btn" id="addPortBtn">+ Add Project</button>
+      <button class="btn ghost" id="exportPortBtn">Export JSON</button>
+    </div>
+    <div class="status-msg" id="portStatus"></div>
+    <div class="port-grid" id="portGrid"></div>
+  </section>
+
+  <footer class="note">
+    Data is saved to your own Supabase database, so it persists across devices and works once this is hosted on GitHub Pages as a real website. The anon key embedded here is a public-facing key by design — but since the database table allows open read/write, treat this as a personal project rather than a place for sensitive information. Tuition and acceptance figures are self-reported estimates; re-verify on each school's official site before applying. UK degrees run 3 years by default (4 for Scotland / integrated master's).
+  </footer>
+</div>
+
+<!-- College Modal -->
+<div class="modal-bg" id="collegeModalBg">
+  <div class="modal">
+    <h2 id="collegeModalTitle">Add School</h2>
+    <input type="hidden" id="collegeId">
+    <div class="field"><label>School name</label><input type="text" id="f-name"></div>
+    <div class="field"><label>Region</label>
+      <select id="f-region">
+        <option>Chicago</option><option>Massachusetts</option><option>New York</option>
+        <option>West Coast</option><option>UK</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>City / location</label><input type="text" id="f-location"></div>
+    <div class="field"><label>Typical climate</label><textarea id="f-climate"></textarea></div>
+    <div class="field"><label>Tuition / year</label><input type="text" id="f-tuition"></div>
+    <div class="field"><label>Acceptance rate</label><input type="text" id="f-rate"></div>
+    <div class="field"><label>What's needed to get in</label><textarea id="f-requirements"></textarea></div>
+    <div class="field"><label>Housing options</label><textarea id="f-housing"></textarea></div>
+    <div class="field"><label>Notable alumni</label><textarea id="f-alumni"></textarea></div>
+    <div class="field"><label>Your notes</label><textarea id="f-mynotes" placeholder="Visited? Liked the CS building? Jot anything here."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cancelCollegeBtn">Cancel</button>
+      <button class="btn" id="saveCollegeBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Portfolio Modal -->
+<div class="modal-bg" id="portModalBg">
+  <div class="modal">
+    <h2 id="portModalTitle">Add Project</h2>
+    <input type="hidden" id="p-id">
+    <div class="field"><label>Title</label><input type="text" id="p-title"></div>
+    <div class="field"><label>Type / role</label><input type="text" id="p-meta" placeholder="e.g. Branding · 2026, or Personal project"></div>
+    <div class="field"><label>Description</label><textarea id="p-desc"></textarea></div>
+    <div class="field"><label>Link (optional)</label><input type="text" id="p-link" placeholder="https://…"></div>
+    <div class="field"><label>Tags (comma separated)</label><input type="text" id="p-tags" placeholder="design, electronics, writing"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cancelPortBtn">Cancel</button>
+      <button class="btn" id="savePortBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STARTER_COLLEGES = [
+{id:'c1',name:'University of Chicago',region:'Chicago',location:'Hyde Park, Chicago, IL',climate:'Cold, windy winters (avg low 20°F/-6°C Jan); hot humid summers (avg high 84°F/29°C Jul).',tuition:'$73,000–$77,000/yr',rate:'~4.5%',requirements:'Top 1-2% GPA, rigorous courseload, test-optional, distinctive essays, strong recs.',housing:'Required on-campus 1st & 2nd years (House system). Upperclassmen often move to Hyde Park apartments.',alumni:'Susan Wojcicki, Carl Sagan, Philip Glass, Saul Bellow',mynotes:''},
+{id:'c2',name:'Northwestern University',region:'Chicago',location:'Evanston, IL',climate:'Cold winters near Lake Michigan, mild/warm summers, frequent wind.',tuition:'~$68,000/yr',rate:'~7%',requirements:'Top-decile academics, leadership, strong essays, test-optional.',housing:'Required on-campus first 2 years; off-campus apartments common in Evanston after.',alumni:'Stephen Colbert, Julia Louis-Dreyfus, Seth Meyers',mynotes:''},
+{id:'c3',name:'Harvard University',region:'Massachusetts',location:'Cambridge, MA',climate:'Cold snowy winters (low ~22°F/-6°C Jan), warm humid summers (~82°F/28°C Jul).',tuition:'~$60,000+/yr (need-blind aid)',rate:'~3-4%',requirements:'Exceptional academic record, leadership/impact, essays, recommendations.',housing:'On-campus housing required all 4 years (House system) — unusual among major US schools.',alumni:'Barack Obama, Mark Zuckerberg, Natalie Portman',mynotes:''},
+{id:'c4',name:'MIT',region:'Massachusetts',location:'Cambridge, MA',climate:'Cold winters, warm summers — same as Boston area.',tuition:'$64,730 tuition + fees',rate:'~4%',requirements:'Exceptional STEM rigor, demonstrated problem-solving, essays.',housing:'On-campus guaranteed/common all 4 years.',alumni:'Buzz Aldrin, Richard Feynman, Drew Houston',mynotes:''},
+{id:'c5',name:'Columbia University',region:'New York',location:'Manhattan, NYC',climate:'Cold winters (~32°F/0°C Jan), hot humid summers (~85°F/29°C Jul).',tuition:'~$68,000/yr',rate:'~4%',requirements:'Top-tier academics, essays, recs, Core Curriculum fit.',housing:'On-campus housing guaranteed all 4 years (rare for NYC).',alumni:'Barack Obama, Warren Buffett, Amelia Earhart',mynotes:''},
+{id:'c6',name:'New York University (NYU)',region:'New York',location:'Greenwich Village, NYC',climate:'Same NYC seasonal climate.',tuition:'~$62,000/yr',rate:'~8-9%',requirements:'Strong essays, program-specific selectivity (Stern/Tisch/CAS vary).',housing:'Required only 1st year typically; off-campus NYC apartments are the norm after.',alumni:'Lady Gaga, Alec Baldwin',mynotes:''},
+{id:'c7',name:'Stanford University',region:'West Coast',location:'Stanford, CA',climate:'Mediterranean — mild dry summers (~75°F/24°C), cool wet winters (~58°F/14°C), rarely snows.',tuition:'~$66,000/yr',rate:'~3-4%',requirements:'Exceptional across academics, essays, extracurricular impact.',housing:'On-campus guaranteed/common nearly all 4 years.',alumni:'Sergey Brin, Larry Page, Sandra Day O\'Connor',mynotes:''},
+{id:'c8',name:'UC Berkeley',region:'West Coast',location:'Berkeley, CA',climate:'Mediterranean — mild year-round, foggy mornings.',tuition:'~$48,000 OOS / ~$16,000 in-state',rate:'~11%',requirements:'Strong UC Personal Insight Question essays, academic rigor.',housing:'Guaranteed only for incoming freshmen; large competitive off-campus market.',alumni:'Steve Wozniak, Kamala Harris',mynotes:''},
+{id:'c9',name:'University of Oxford',region:'UK',location:'Oxford, England',climate:'Temperate — mild summers (~70°F/21°C), cool damp winters (~45°F/7°C).',tuition:'£28,000–£45,000/yr (international)',rate:'~13-17% (varies by course)',requirements:'A-levels or IB ~38-40+, subject entrance tests (TSA/MAT), interview, UCAS.',housing:'College-based: most colleges house 1st years (often more); private rentals later.',alumni:'Stephen Hawking, Tony Blair, Emma Watson',mynotes:''},
+{id:'c10',name:'University of Edinburgh',region:'UK',location:'Edinburgh, Scotland',climate:'Cool year-round — mild summers (~65°F/18°C), chilly damp winters (~40°F/4°C), windy.',tuition:'£28,000–£34,000/yr',rate:'~40-50%',requirements:'Popular with US applicants, UCAS application, less cutthroat than Oxbridge.',housing:'Halls guaranteed for most 1st years; private flats common from 2nd year.',alumni:'Charles Darwin, J.K. Rowling (wrote here)',mynotes:''},
+];
+
+let colleges = [];
+let portfolio = [];
+
+const SUPABASE_URL = 'https://vrutskorxeijhhdzufcr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_x6-wyhLEqdbU7MLBoQh0lQ_jAZLBbbg';
+
+async function supaGet(key){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/dossier_data?key=eq.${encodeURIComponent(key)}&select=value`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+  });
+  if(!res.ok) throw new Error('Supabase read failed: '+res.status);
+  const rows = await res.json();
+  return rows.length ? rows[0].value : null;
+}
+
+async function supaSet(key, value){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/dossier_data?on_conflict=key`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates'
+    },
+    body: JSON.stringify([{ key, value }])
+  });
+  if(!res.ok) throw new Error('Supabase write failed: '+res.status);
+}
+
+function fmtDate(){
+  const d = new Date();
+  return d.toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+}
+document.getElementById('datestamp').textContent = fmtDate();
+
+async function loadColleges(){
+  try{
+    const val = await supaGet('colleges-v1');
+    colleges = val ? val : STARTER_COLLEGES.slice();
+    if(!val) await saveColleges();
+  }catch(e){ colleges = STARTER_COLLEGES.slice(); flash('collegeStatus','Could not reach cloud storage — showing local starter list.'); }
+  renderColleges();
+}
+async function saveColleges(){
+  try{ await supaSet('colleges-v1', colleges); }
+  catch(e){ flash('collegeStatus','Could not save to cloud — check your connection.'); }
+}
+async function loadPortfolio(){
+  try{
+    const val = await supaGet('portfolio-v1');
+    portfolio = val ? val : [];
+  }catch(e){ portfolio = []; flash('portStatus','Could not reach cloud storage.'); }
+  renderPortfolio();
+}
+async function savePortfolio(){
+  try{ await supaSet('portfolio-v1', portfolio); }
+  catch(e){ flash('portStatus','Could not save to cloud — check your connection.'); }
+}
+
+function flash(id,msg){
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, 2200);
+}
+
+function regionOptions(){
+  const sel = document.getElementById('filterRegion');
+  const regions = [...new Set(colleges.map(c=>c.region))].sort();
+  sel.innerHTML = '<option value="">All regions</option>' + regions.map(r=>`<option value="${r}">${r}</option>`).join('');
+}
+
+function renderColleges(){
+  regionOptions();
+  const q = document.getElementById('search').value.toLowerCase();
+  const region = document.getElementById('filterRegion').value;
+  const grid = document.getElementById('collegeGrid');
+  const filtered = colleges.filter(c=>{
+    const matchesQ = !q || (c.name+c.location).toLowerCase().includes(q);
+    const matchesR = !region || c.region===region;
+    return matchesQ && matchesR;
+  });
+  if(filtered.length===0){
+    grid.innerHTML = '<div class="empty-state">No schools match. Try clearing the search/filter, or add a new one.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(c=>`
+    <div class="card">
+      <div class="actions">
+        <button title="Edit" onclick="editCollege('${c.id}')">✎</button>
+        <button title="Delete" onclick="deleteCollege('${c.id}')">✕</button>
+      </div>
+      <span class="region-tag">${esc(c.region)}</span>
+      <h3>${esc(c.name)}</h3>
+      <div class="loc">${esc(c.location)}</div>
+      <dl>
+        <dt>Tuition</dt><dd>${esc(c.tuition||'—')}</dd>
+        <dt>Acceptance rate</dt><dd>${esc(c.rate||'—')}</dd>
+        <dt>What's needed</dt><dd>${esc(c.requirements||'—')}</dd>
+        <dt>Housing</dt><dd>${esc(c.housing||'—')}</dd>
+        <dt>Climate</dt><dd>${esc(c.climate||'—')}</dd>
+        <dt>Notable alumni</dt><dd>${esc(c.alumni||'—')}</dd>
+        ${c.mynotes ? `<dt>Your notes</dt><dd>${esc(c.mynotes)}</dd>` : ''}
+      </dl>
+    </div>
+  `).join('');
+}
+
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderPortfolio(){
+  const grid = document.getElementById('portGrid');
+  if(portfolio.length===0){
+    grid.innerHTML = '<div class="empty-state">No projects yet. Add your first one — design work, writing, electronics builds, anything you want colleges (or future-you) to see.</div>';
+    return;
+  }
+  grid.innerHTML = portfolio.map(p=>`
+    <div class="port-card">
+      <div class="actions" style="position:absolute;top:14px;right:14px;display:flex;gap:6px;">
+        <button title="Edit" onclick="editPort('${p.id}')" style="background:none;border:none;cursor:pointer;color:#8b8462;">✎</button>
+        <button title="Delete" onclick="deletePort('${p.id}')" style="background:none;border:none;cursor:pointer;color:#8b8462;">✕</button>
+      </div>
+      <h3>${esc(p.title)}</h3>
+      <div class="meta">${esc(p.meta||'')}</div>
+      <p>${esc(p.desc||'')}</p>
+      ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">View →</a>` : ''}
+      <div class="tags">${(p.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+/* Tabs */
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+  });
+});
+
+document.getElementById('search').addEventListener('input', renderColleges);
+document.getElementById('filterRegion').addEventListener('change', renderColleges);
+
+/* College modal */
+const collegeModalBg = document.getElementById('collegeModalBg');
+function openCollegeModal(c){
+  document.getElementById('collegeModalTitle').textContent = c ? 'Edit School' : 'Add School';
+  document.getElementById('collegeId').value = c ? c.id : '';
+  document.getElementById('f-name').value = c ? c.name : '';
+  document.getElementById('f-region').value = c ? c.region : 'Other';
+  document.getElementById('f-location').value = c ? c.location : '';
+  document.getElementById('f-climate').value = c ? c.climate : '';
+  document.getElementById('f-tuition').value = c ? c.tuition : '';
+  document.getElementById('f-rate').value = c ? c.rate : '';
+  document.getElementById('f-requirements').value = c ? c.requirements : '';
+  document.getElementById('f-housing').value = c ? c.housing : '';
+  document.getElementById('f-alumni').value = c ? c.alumni : '';
+  document.getElementById('f-mynotes').value = c ? c.mynotes : '';
+  collegeModalBg.classList.add('open');
+}
+document.getElementById('addCollegeBtn').onclick = ()=>openCollegeModal(null);
+document.getElementById('cancelCollegeBtn').onclick = ()=>collegeModalBg.classList.remove('open');
+document.getElementById('saveCollegeBtn').onclick = async ()=>{
+  const id = document.getElementById('collegeId').value || ('c'+Date.now());
+  const data = {
+    id, name: document.getElementById('f-name').value.trim(),
+    region: document.getElementById('f-region').value,
+    location: document.getElementById('f-location').value.trim(),
+    climate: document.getElementById('f-climate').value.trim(),
+    tuition: document.getElementById('f-tuition').value.trim(),
+    rate: document.getElementById('f-rate').value.trim(),
+    requirements: document.getElementById('f-requirements').value.trim(),
+    housing: document.getElementById('f-housing').value.trim(),
+    alumni: document.getElementById('f-alumni').value.trim(),
+    mynotes: document.getElementById('f-mynotes').value.trim(),
+  };
+  if(!data.name){ flash('collegeStatus','Give it a name first.'); return; }
+  const idx = colleges.findIndex(c=>c.id===id);
+  if(idx>-1) colleges[idx]=data; else colleges.push(data);
+  await saveColleges();
+  renderColleges();
+  collegeModalBg.classList.remove('open');
+  flash('collegeStatus','Saved.');
+};
+window.editCollege = (id)=>{ const c = colleges.find(c=>c.id===id); if(c) openCollegeModal(c); };
+window.deleteCollege = async (id)=>{
+  if(!confirm('Remove this school from your list?')) return;
+  colleges = colleges.filter(c=>c.id!==id);
+  await saveColleges();
+  renderColleges();
+  flash('collegeStatus','Removed.');
+};
+
+document.getElementById('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(colleges,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'colleges.json'; a.click();
+};
+document.getElementById('resetBtn').onclick = async ()=>{
+  if(!confirm('This replaces your current list with the starter list. Continue?')) return;
+  colleges = STARTER_COLLEGES.slice();
+  await saveColleges();
+  renderColleges();
+  flash('collegeStatus','Reset to starter list.');
+};
+
+/* Portfolio modal */
+const portModalBg = document.getElementById('portModalBg');
+function openPortModal(p){
+  document.getElementById('portModalTitle').textContent = p ? 'Edit Project' : 'Add Project';
+  document.getElementById('p-id').value = p ? p.id : '';
+  document.getElementById('p-title').value = p ? p.title : '';
+  document.getElementById('p-meta').value = p ? p.meta : '';
+  document.getElementById('p-desc').value = p ? p.desc : '';
+  document.getElementById('p-link').value = p ? p.link : '';
+  document.getElementById('p-tags').value = p ? (p.tags||[]).join(', ') : '';
+  portModalBg.classList.add('open');
+}
+document.getElementById('addPortBtn').onclick = ()=>openPortModal(null);
+document.getElementById('cancelPortBtn').onclick = ()=>portModalBg.classList.remove('open');
+document.getElementById('savePortBtn').onclick = async ()=>{
+  const id = document.getElementById('p-id').value || ('p'+Date.now());
+  const data = {
+    id, title: document.getElementById('p-title').value.trim(),
+    meta: document.getElementById('p-meta').value.trim(),
+    desc: document.getElementById('p-desc').value.trim(),
+    link: document.getElementById('p-link').value.trim(),
+    tags: document.getElementById('p-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+  };
+  if(!data.title){ flash('portStatus','Give the project a title first.'); return; }
+  const idx = portfolio.findIndex(p=>p.id===id);
+  if(idx>-1) portfolio[idx]=data; else portfolio.push(data);
+  await savePortfolio();
+  renderPortfolio();
+  portModalBg.classList.remove('open');
+  flash('portStatus','Saved.');
+};
+window.editPort = (id)=>{ const p = portfolio.find(p=>p.id===id); if(p) openPortModal(p); };
+window.deletePort = async (id)=>{
+  if(!confirm('Remove this project?')) return;
+  portfolio = portfolio.filter(p=>p.id!==id);
+  await savePortfolio();
+  renderPortfolio();
+  flash('portStatus','Removed.');
+};
+document.getElementById('exportPortBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(portfolio,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'portfolio.json'; a.click();
+};
+
+[collegeModalBg, portModalBg].forEach(bg=>{
+  bg.addEventListener('click', (e)=>{ if(e.target===bg) bg.classList.remove('open'); });
+});
+
+loadColleges();
+loadPortfolio();
+</script>
+</body>
+</html>
